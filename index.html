@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang=nl><script type=module src=tavern-retro.abdb48de.js></script><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Tavern Retro</title><link rel=icon href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐉</text></svg>"><link rel=stylesheet href=tavern-retro.a1ac8a6b.css><script type=module src=tavern-retro.5aacc2f9.js></script><body>
+  <div class=app x-data=tavern @keydown.window=onKey($event) x-cloak>
+
+    
+    <header class=topbar>
+      <div class=brand>🐉 <span x-text="t('appName')"></span></div>
+      <nav class=phases aria-label=Phases>
+        <template x-for="(p, i) in phases" :key=p>
+          <button class=phase-tab :class="{ 'is-active': phase === p, 'is-past': i < phaseIndex() }" @click=go(p)><span class=phase-tab__n x-text="i + 1"></span><span class=phase-tab__label x-text="t('phase_' + p)"></span></button>
+        </template>
+      </nav>
+      <div class=topbar__tools>
+        <select x-show="campaigns.length > 1" :value=campaignId @change=loadCampaign($event.target.value) :aria-label="t('campaign')">
+          <template x-for="c in campaigns" :key=c.id>
+            <option :value=c.id x-text=c.title :selected="c.id === campaignId"></option>
+          </template>
+        </select>
+        <button class=chip :class="{ 'is-on': lang === 'nl' }" @click="setLang('nl')">NL</button>
+        <button class=chip :class="{ 'is-on': lang === 'en' }" @click="setLang('en')">EN</button>
+        <button class=chip :class="{ 'is-on': present }" @click="present = !present" title=P>🖥️ <span x-text="t('beamer')"></span></button>
+      </div>
+    </header>
+
+    <p class=error x-show=loadError x-text=loadError></p>
+
+    <div class=lock x-show=locked x-transition.opacity>
+      <form class=lock__box @submit.prevent=unlock()>
+        <div class=lock__icon>🔒</div>
+        <h2 x-text="t('lock_title')"></h2>
+        <p class=help x-text="t('lock_help')"></p>
+        <input type=password x-model=password :placeholder="t('lock_password')" autocomplete=current-password x-effect="locked &amp;&amp; $nextTick(() => $el.focus())">
+        <p class=lock__error x-show=passwordError x-text="t('lock_wrong')"></p>
+        <button class="chip chip--big is-on" :disabled="unlocking || !password">🗝️ <span x-text="t('lock_button')"></span></button>
+        <select x-show="campaigns.length > 1" @change="locked = null; loadCampaign($event.target.value)">
+          <template x-for="c in campaigns" :key=c.id>
+            <option :value=c.id x-text=c.title :selected="locked &amp;&amp; c.id === locked.id"></option>
+          </template>
+        </select>
+      </form>
+    </div>
+
+    <main class=stage>
+      
+      <div class=phase-head x-show="phase !== 'intro'">
+        <h1 x-text="t(phase === 'encounters' ? 'enc_title' : phase + '_title')"></h1>
+        <div class=timer x-show=phaseMinutes() :class="{ 'is-done': timerDone, 'is-running': timerRunning }">
+          <span class=timer__time x-text="timerDone ? t('timer_done') : (timerRunning ? timerText() : phaseMinutes() + ' ' + t('minutes'))"></span>
+          <button class=chip @click="timerRunning ? stopTimer() : startTimer()" x-text="timerRunning ? t('timer_stop') : '⏳ ' + t('timer_start')" title=T></button>
+        </div>
+      </div>
+
+      
+      <section x-show="phase === 'intro'" class=intro>
+        <div class=scroll>
+          <p class=eyebrow x-text=campaign.team></p>
+          <h1 class=title x-text=campaign.title></h1>
+          <div class=intro__meta>
+            <p x-show=campaign.period><strong x-text="t('intro_period') + ':'"></strong> <span x-text=campaign.period></span></p>
+            <p x-show=campaign.quest><strong x-text="t('intro_quest') + ':'"></strong> <span x-text=campaign.quest></span></p>
+          </div>
+          <h2 x-text="t('intro_how')"></h2>
+          <ol class=intro__steps>
+            <li>🧙 <span x-text="t('intro_step1')"></span></li>
+            <li>🗺️ <span x-text="t('intro_step2')"></span></li>
+            <li>🐉 <span x-text="t('intro_step3')"></span></li>
+            <li>🍺 <span x-text="t('intro_step4')"></span></li>
+            <li>📜 <span x-text="t('intro_step5')"></span></li>
+          </ol>
+        </div>
+
+        <div class="card quests" x-show=prevActions.length>
+          <h2>📜 <span x-text="t('prev_title')"></span></h2>
+          <p class=help x-text="t('prev_help')"></p>
+          <ul class=quest-list>
+            <template x-for="(a, i) in prevActions" :key=i>
+              <li :class="{ 'is-done': a.done }">
+                <label><input type=checkbox :checked=a.done @change=toggleQuest(a)>
+                  <span x-text=a.text></span>
+                  <em x-show=a.owner x-text="'(' + a.owner + ')'"></em></label>
+              </li>
+            </template>
+          </ul>
+          <p class=xp>✨ <span x-text="t('party_xp')"></span>: <strong x-text=partyXp()></strong></p>
+        </div>
+      </section>
+
+      
+      <section x-show="phase === 'heroes'">
+        <p class=help x-text="t('heroes_help')"></p>
+        <p class="help help--muted" x-text="t('heroes_checkin')"></p>
+        <aside class="card own">
+          <div class=own__qr>
+            <img x-show=qrUrl :src=qrUrl alt=QR width=160 height=160>
+          </div>
+          <div class=own__body>
+            <h2>📱 <span x-text="t('own_title')"></span></h2>
+            <p class=help x-text="t('own_help')"></p>
+            <div class=row>
+              <button class=chip @click=copyPlayerLink()>🔗 <span x-text="t('own_copy')"></span></button>
+              <button class=chip :class="{ 'is-on': showImport }" @click="showImport = !showImport">📥 <span x-text="t('import_title')"></span></button>
+            </div>
+            <div class=paste x-show=showImport x-transition>
+              <label x-text="t('import_help')"></label>
+              <textarea rows=4 x-model=importText placeholder="https://machaelb.github.io/tavern-retro/?c=…#hero=…"></textarea>
+              <button class="chip is-on" @click=importPlayers(importText) x-text="t('import_button')"></button>
+            </div>
+          </div>
+        </aside>
+
+        <div class=heroes>
+          <template x-for="(h, i) in heroes" :key=i>
+            <article class=hero-card>
+              <div class=hero-card__head>
+                <input class=hero-card__name x-model=h.name @input.debounce.300ms=persist() :placeholder="t('hero_name')">
+                <span class=hero-card__level x-show=h.level>Lv <span x-text=h.level></span></span>
+              </div>
+              <p class=hero-card__line x-text=heroLine(h)></p>
+              <div class=hero-card__fields>
+                <template x-for="f in ['race', 'class', 'weapon', 'armour']" :key=f>
+                  <label><span x-text="t('hero_' + f)"></span>
+                    <input x-model=h[f] @input.debounce.300ms=persist() :list="'opts-' + f">
+                  </label>
+                </template>
+                <label><span x-text="t('hero_level')"></span>
+                  <input type=number min=1 max=100 x-model=h.level @input.debounce.300ms=persist()>
+                </label>
+                <label class=span-2><span x-text="t('hero_spell')"></span>
+                  <input x-model=h.spell @input.debounce.300ms=persist() list=opts-spell :placeholder="t('hero_spell_placeholder')">
+                </label>
+              </div>
+              <div class=hero-card__actions>
+                <button class=chip @click=rollHero(h)>🎲 <span x-text="t('hero_roll')"></span></button>
+                <button class="chip chip--ghost" @click=removeHero(i) :title="t('hero_remove')" :aria-label="t('hero_remove')">✕</button>
+              </div>
+            </article>
+          </template>
+          <button class="hero-card hero-card--add" @click=addHero()>＋ <span x-text="t('hero_add')"></span></button>
+        </div>
+        <template x-for="f in ['race', 'class', 'weapon', 'armour', 'spell']" :key=f>
+          <datalist :id="'opts-' + f">
+            <template x-for="o in options(f)" :key=o>
+              <option :value=o></option>
+            </template>
+          </datalist>
+        </template>
+      </section>
+
+      
+      <section x-show="phase === 'journey'">
+        <p class=help x-text="t('journey_help')"></p>
+        <div class=legend>
+          <template x-for="tr in terrains" :key=tr>
+            <span class=legend__item><span x-text=terrainIcon(tr)></span> <strong x-text="t('terrain_' + tr)"></strong> <em x-text="t('terrain_' + tr + '_hint')"></em></span>
+          </template>
+        </div>
+        <div class=map x-html=mapSvg()></div>
+
+        <p class=help x-show=!backlog.length x-text="t('journey_empty')"></p>
+        <ul class=tickets>
+          <template x-for="(tk, i) in backlog" :key=i>
+            <li class=ticket>
+              <span class=ticket__icon x-text=terrainIcon(tk.terrain)></span>
+              <span class=ticket__text><strong x-show=tk.key x-text=tk.key></strong> <span x-text=tk.title></span></span>
+              <span class=ticket__terrains>
+                <template x-for="tr in terrains" :key=tr>
+                  <button class=terrain :class="{ 'is-on': tk.terrain === tr }" @click="setTerrain(tk, tr)" :title="t('terrain_' + tr) + ': ' + t('terrain_' + tr + '_hint')" x-text=terrainIcon(tr)></button>
+                </template>
+                <button class="terrain terrain--remove" @click=removeTicket(i) title=✕>✕</button>
+              </span>
+            </li>
+          </template>
+        </ul>
+        <button class=chip @click="showPaste = !showPaste">📋 <span x-text="t('journey_paste')"></span></button>
+        <div class=paste x-show=showPaste x-transition>
+          <label for=paste x-text="t('journey_paste_help')"></label>
+          <textarea id=paste rows=6 x-model=pasteText placeholder="PLAT-201 Nieuwe landing zone"></textarea>
+          <button class="chip is-on" @click=addPasted() x-text="t('journey_add')"></button>
+        </div>
+      </section>
+
+      
+      <section x-show="phase === 'encounters'">
+        <p class=help x-text="t('enc_help', { max: max() })"></p>
+        <aside class="card own">
+          <div class=own__qr>
+            <img x-show=qrUrl :src=qrUrl alt=QR width=160 height=160>
+          </div>
+          <div class=own__body>
+            <h2>📱 <span x-text="t('own_title')"></span></h2>
+            <p class=help x-text="t('own_help')"></p>
+            <div class=row>
+              <button class=chip @click=copyPlayerLink()>🔗 <span x-text="t('own_copy')"></span></button>
+              <button class=chip :class="{ 'is-on': showImport }" @click="showImport = !showImport">📥 <span x-text="t('import_title')"></span></button>
+            </div>
+            <div class=paste x-show=showImport x-transition>
+              <label x-text="t('import_help')"></label>
+              <textarea rows=4 x-model=importText placeholder="https://machaelb.github.io/tavern-retro/?c=…#hero=…"></textarea>
+              <button class="chip is-on" @click=importPlayers(importText) x-text="t('import_button')"></button>
+            </div>
+          </div>
+        </aside>
+
+        <div class=columns>
+          <template x-for="cat in categories" :key=cat>
+            <div class=column :class="'column--' + cat">
+              <h2><span x-text=catIcon(cat)></span> <span x-text="t('enc_' + cat)"></span></h2>
+              <p class=column__hint x-text="t('enc_' + cat + '_hint')"></p>
+              <form class=enc-form @submit.prevent=addEncounter(cat)>
+                <input x-model=newEnc[cat].text :placeholder="t('enc_placeholder')">
+                <select x-model=newEnc[cat].hero :aria-label="t('enc_who')">
+                  <option value>–</option>
+                  <template x-for="n in heroNames()" :key=n>
+                    <option :value=n x-text="n + ' (' + countFor(cat, n) + '/' + max() + ')'"></option>
+                  </template>
+                </select>
+                <button class="chip is-on">＋</button>
+              </form>
+              <ul class=enc-list>
+                <template x-for="e in encountersOf(cat)" :key=e.id>
+                  <li class=enc><span x-text=e.text></span> <em x-show=e.hero x-text=e.hero></em>
+                    <button class=enc__remove @click=removeEncounter(e.id) title=✕>✕</button></li>
+                </template>
+              </ul>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      
+      <section x-show="phase === 'tavern'">
+        <p class=help x-text="t('tavern_help')"></p>
+        <p class="help help--muted" x-text="t('tavern_perspective')"></p>
+        <div class=tavern>
+          <div class="card teller">
+            <button class=die @click=rollTeller() :disabled=!heroNames().length>🎲</button>
+            <p class=teller__label x-show=teller x-text="t('tavern_teller')"></p>
+            <p class=teller__name x-show=teller x-text=teller></p>
+            <p class=teller__label x-show="!teller &amp;&amp; !allTold()" x-text="t('tavern_roll')"></p>
+            <p class=teller__label x-show=allTold() x-text="'🍺 ' + t('tavern_done')"></p>
+            <ul class=told>
+              <template x-for="n in heroNames()" :key=n>
+                <li :class="{ 'is-told': told.includes(n), 'is-now': teller === n }" x-text=n></li>
+              </template>
+            </ul>
+          </div>
+
+          <div class=card>
+            <h2 x-text="t('tavern_votes')"></h2>
+            <ul class=vote-list>
+              <template x-for="e in rankedEncounters()" :key=e.id>
+                <li class=vote>
+                  <span class=vote__icon x-text=catIcon(e.cat)></span>
+                  <span class=vote__text x-text=e.text></span>
+                  <button class="chip chip--ghost" @click="vote(e, -1)">−</button>
+                  <strong class=vote__n x-text=e.votes></strong>
+                  <button class=chip @click="vote(e, 1)">＋</button>
+                </li>
+              </template>
+            </ul>
+          </div>
+
+          <div class=card>
+            <h2>⚔️ <span x-text="t('tavern_actions')"></span></h2>
+            <form class=action-form @submit.prevent=addAction()>
+              <input x-model=newAction.text :placeholder="t('tavern_action')">
+              <input x-model=newAction.owner :placeholder="t('tavern_owner')" list=hero-names>
+              <button class="chip is-on">＋</button>
+            </form>
+            <datalist id=hero-names>
+              <template x-for="n in heroNames()" :key=n>
+                <option :value=n></option>
+              </template>
+            </datalist>
+            <ul class=action-list>
+              <template x-for="(a, i) in actions" :key=i>
+                <li><span x-text=a.text></span> <em x-show=a.owner x-text=a.owner></em>
+                  <button class=enc__remove @click=removeAction(i)>✕</button></li>
+              </template>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      
+      <section x-show="phase === 'closing'">
+        <div class=closing>
+          <div class=card>
+            <h2 x-text="t('closing_feedback')"></h2>
+            <p class=help x-text="t('closing_feedback_help')"></p>
+            <div class=fist>
+              <template x-for="(n, i) in feedback" :key=i>
+                <div class=fist__col>
+                  <button class=chip @click="bumpFeedback(i, 1)">＋</button>
+                  <strong x-text=n></strong>
+                  <span x-text="'✋'.repeat(1) + ' ' + (i + 1)"></span>
+                  <button class="chip chip--ghost" @click="bumpFeedback(i, -1)">−</button>
+                </div>
+              </template>
+            </div>
+            <p class=fist__avg>⌀ <strong x-text=feedbackAverage()></strong> / 5</p>
+          </div>
+
+          <div class=card>
+            <h2>⚔️ <span x-text="t('closing_actions')"></span></h2>
+            <p class=help x-show=!actions.length x-text="t('closing_no_actions')"></p>
+            <ul class=action-list>
+              <template x-for="(a, i) in actions" :key=i>
+                <li><span x-text=a.text></span> <em x-show=a.owner x-text=a.owner></em></li>
+              </template>
+            </ul>
+            <div class=row>
+              <button class="chip is-on" @click=copyReport()>📋 <span x-text="t('closing_copy')"></span></button>
+              <button class=chip @click=downloadReport()>⬇️ <span x-text="t('closing_download')"></span></button>
+            </div>
+            <hr>
+            <button class=chip @click=exportCampaign()>💾 <span x-text="t('closing_export_campaign')"></span></button>
+            <p class="help help--muted" x-text="t('closing_export_help')"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    
+    <footer class=bottombar>
+      <button class=chip @click=step(-1) :disabled="phaseIndex() === 0">← <span x-text="t('prev')"></span></button>
+      <button class="chip chip--ghost" @click=resetSession() x-text="confirmReset ? t('resetConfirm') : t('reset')"></button>
+      <button class="chip is-on" @click=step(1) :disabled="phaseIndex() === phases.length - 1"><span x-text="t('next')"></span> →</button>
+    </footer>
+
+    <div class=toast x-show=toast x-transition.opacity x-text=toast role=status></div>
+  </div>
+
+
+
