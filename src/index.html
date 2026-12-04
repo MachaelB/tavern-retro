@@ -92,6 +92,26 @@
       <section x-show="phase === 'heroes'">
         <p class="help" x-text="t('heroes_help')"></p>
         <p class="help help--muted" x-text="t('heroes_checkin')"></p>
+        <aside class="card own">
+          <div class="own__qr">
+            <img x-show="qrUrl" :src="qrUrl" alt="QR" width="160" height="160" />
+          </div>
+          <div class="own__body">
+            <h2>📱 <span x-text="t('own_title')"></span></h2>
+            <p class="help" x-text="t('own_help')"></p>
+            <div class="row">
+              <button class="chip" @click="copyPlayerLink()">🔗 <span x-text="t('own_copy')"></span></button>
+              <button class="chip" :class="{ 'is-on': showImport }" @click="showImport = !showImport">📥 <span
+                  x-text="t('import_title')"></span></button>
+            </div>
+            <div class="paste" x-show="showImport" x-transition>
+              <label x-text="t('import_help')"></label>
+              <textarea rows="4" x-model="importText" placeholder="https://machaelb.github.io/tavern-retro/?c=…#hero=…"></textarea>
+              <button class="chip is-on" @click="importPlayers(importText)" x-text="t('import_button')"></button>
+            </div>
+          </div>
+        </aside>
+
         <div class="heroes">
           <template x-for="(h, i) in heroes" :key="i">
             <article class="hero-card">
@@ -172,6 +192,26 @@
       <!-- ============ ENCOUNTERS ============ -->
       <section x-show="phase === 'encounters'">
         <p class="help" x-text="t('enc_help', { max: max() })"></p>
+        <aside class="card own">
+          <div class="own__qr">
+            <img x-show="qrUrl" :src="qrUrl" alt="QR" width="160" height="160" />
+          </div>
+          <div class="own__body">
+            <h2>📱 <span x-text="t('own_title')"></span></h2>
+            <p class="help" x-text="t('own_help')"></p>
+            <div class="row">
+              <button class="chip" @click="copyPlayerLink()">🔗 <span x-text="t('own_copy')"></span></button>
+              <button class="chip" :class="{ 'is-on': showImport }" @click="showImport = !showImport">📥 <span
+                  x-text="t('import_title')"></span></button>
+            </div>
+            <div class="paste" x-show="showImport" x-transition>
+              <label x-text="t('import_help')"></label>
+              <textarea rows="4" x-model="importText" placeholder="https://machaelb.github.io/tavern-retro/?c=…#hero=…"></textarea>
+              <button class="chip is-on" @click="importPlayers(importText)" x-text="t('import_button')"></button>
+            </div>
+          </div>
+        </aside>
+
         <div class="columns">
           <template x-for="cat in categories" :key="cat">
             <div class="column" :class="'column--' + cat">

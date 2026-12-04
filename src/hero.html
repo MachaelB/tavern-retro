@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tavern Retro: maak je held</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧙</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="module" src="hero.ts"></script>
+</head>
+
+<body>
+  <div class="hero-page" x-data="heroPage" x-cloak>
+    <header class="hero-page__top">
+      <span class="brand">🐉 Tavern Retro</span>
+      <span>
+        <button class="chip" :class="{ 'is-on': lang === 'nl' }" @click="setLang('nl')">NL</button>
+        <button class="chip" :class="{ 'is-on': lang === 'en' }" @click="setLang('en')">EN</button>
+      </span>
+    </header>
+
+    <main class="hero-page__main">
+      <h1 x-text="t('title')"></h1>
+      <p class="help" x-text="t('intro')"></p>
+
+      <h2 x-text="t('step1')"></h2>
+      <article class="hero-card hero-card--big">
+        <div class="hero-card__head">
+          <input class="hero-card__name" type="text" x-model="hero.name" @input.debounce.300ms="save()"
+            :placeholder="t('name')" autocomplete="given-name" />
+          <span class="hero-card__level" x-show="hero.level">Lv <span x-text="hero.level"></span></span>
+        </div>
+        <p class="hero-card__line" x-text="line()"></p>
+        <div class="hero-card__fields">
+          <template x-for="f in fields" :key="f">
+            <label><span x-text="t(f)"></span>
+              <input type="text" x-model="hero[f]" @input.debounce.300ms="save()" :list="'opts-' + f" />
+            </label>
+          </template>
+          <label class="span-2"><span x-text="t('level')"></span>
+            <input type="number" min="1" max="100" inputmode="numeric" x-model="hero.level"
+              @input.debounce.300ms="save()" />
+          </label>
+          <label class="span-2"><span x-text="t('spell')"></span>
+            <input type="text" x-model="hero.spell" @input.debounce.300ms="save()" list="opts-spell"
+              :placeholder="t('spellPh')" />
+          </label>
+        </div>
+        <button class="chip" @click="roll()">🎲 <span x-text="t('roll')"></span></button>
+      </article>
+
+      <template x-for="f in ['race', 'class', 'weapon', 'armour', 'spell']" :key="f">
+        <datalist :id="'opts-' + f">
+          <template x-for="o in options(f)" :key="o">
+            <option :value="o"></option>
+          </template>
+        </datalist>
+      </template>
+
+      <h2 x-text="t('step2')"></h2>
+      <p class="help" x-text="t('step2help')"></p>
+      <template x-for="cat in cats" :key="cat">
+        <fieldset class="loot" :class="'loot--' + cat">
+          <legend x-text="t(cat)"></legend>
+          <template x-for="(item, i) in loot[cat]" :key="i">
+            <input type="text" x-model="loot[cat][i]" @input.debounce.300ms="save()" maxlength="200" />
+          </template>
+        </fieldset>
+      </template>
+      <button class="chip chip--ghost" @click="clearLoot()" x-text="t('clearLoot')"></button>
+
+      <p class="help" x-text="t('how')"></p>
+      <div class="hero-page__send">
+        <button class="chip is-on chip--big" @click="copy()">📜 <span x-text="t('send')"></span></button>
+        <button class="chip chip--big" x-show="canShare" @click="share()">📤 <span x-text="t('share')"></span></button>
+      </div>
+      <p class="hero-page__msg" x-show="message" x-text="message" role="status"></p>
+      <p class="help help--muted" x-text="t('saved')"></p>
+    </main>
+  </div>
+</body>
+
+</html>

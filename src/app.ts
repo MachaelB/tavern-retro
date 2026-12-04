@@ -1,4 +1,6 @@
 import Alpine from "alpinejs";
+import QRCode from "qrcode";
+import { extractPlayers } from "./heroCode";
 import { DICTS, HERO_OPTIONS, Lang, TERRAINS, TERRAIN_ICONS, Terrain } from "./i18n";
 
 // ---------- types ----------
@@ -126,6 +128,9 @@ function tavern() {
     confirmReset: false,
     showPaste: false,
     pasteText: "",
+    qrUrl: "",
+    importText: "",
+    showImport: false,
 
     // timer
     timerLeft: 0,
@@ -171,6 +176,12 @@ function tavern() {
 
       const p = params.get("phase") as Phase | null;
       if (p && PHASES.includes(p)) this.phase = p;
+
+      // opened via a player's link: bring their hero (and loot) into this campaign
+      if (location.hash.includes("hero=")) {
+        this.importPlayers(location.hash);
+        history.replaceState(null, "", location.pathname + location.search);
+      }
     },
 
     // ---------- i18n ----------
@@ -183,6 +194,7 @@ function tavern() {
       this.lang = l;
       save("tavern.lang", l);
       document.documentElement.lang = l;
+      this.updateQr();
     },
     options(field: string): string[] {
       return HERO_OPTIONS[this.lang][field] ?? [];
@@ -220,6 +232,7 @@ function tavern() {
       this.nextId = saved?.nextId ?? 1;
       this.phase = saved?.phase ?? "intro";
       this.loaded = true;
+      this.updateQr();
 
       const url = new URL(location.href);
       url.searchParams.set("c", id);
@@ -346,6 +359,61 @@ function tavern() {
     },
     heroLine(h: Hero): string {
       return [h.race, h.class].filter(Boolean).join(" · ");
+    },
+
+    // ---------- players on their own device ----------
+    playerLink(): string {
+      const url = new URL("hero.html", location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("c", this.campaignId);
+      url.searchParams.set("lang", this.lang);
+      url.searchParams.set("max", String(this.max()));
+      return url.toString();
+    },
+    updateQr() {
+      QRCode.toDataURL(this.playerLink(), { margin: 1, width: 260, color: { dark: "#2b1d12", light: "#fffaf0" } })
+        .then((u: string) => (this.qrUrl = u))
+        .catch(() => (this.qrUrl = ""));
+    },
+    async copyPlayerLink() {
+      try {
+        await navigator.clipboard.writeText(this.playerLink());
+        this.flash(this.t("copied"));
+      } catch {
+        prompt("", this.playerLink());
+      }
+    },
+    importPlayers(text: string) {
+      const players = extractPlayers(text);
+      if (!players.length) return this.flash(this.t("import_none"));
+      let heroCount = 0;
+      let lootCount = 0;
+      for (const { hero, loot } of players) {
+        const name = hero.name.trim();
+        const existing = this.heroes.find((h) => h.name.trim().toLowerCase() === name.toLowerCase());
+        if (existing) Object.assign(existing, hero);
+        else {
+          const blank = this.heroes.find((h) => !h.name.trim());
+          if (blank) Object.assign(blank, hero);
+          else this.heroes.push({ ...hero });
+        }
+        heroCount++;
+        for (const cat of CATEGORIES) {
+          for (const item of loot[cat]) {
+            const text = item.trim();
+            if (!text) continue;
+            const dup = this.encounters.some((e) => e.cat === cat && e.hero === name && e.text === text);
+            if (dup || this.countFor(cat, name) >= this.max()) continue;
+            this.encounters.push({ id: this.nextId++, cat, text, hero: name, votes: 0 });
+            lootCount++;
+          }
+        }
+      }
+      this.importText = "";
+      this.showImport = false;
+      this.persist();
+      this.flash(this.t("imported", { h: heroCount, e: lootCount }));
     },
 
     // ---------- journey ----------

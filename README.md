@@ -19,7 +19,17 @@ Terrains: 🛤️ plain road (easy) · ⛰️ mountain (clear path, hard going) 
 
 Keyboard: `←` `→` change phase · `T` start/stop timer · `P` beamer mode.
 
+## Players on their own phone
+
+On the Heroes and Monsters screens there's a QR code. Players scan it (or open `hero.html?c=<campaign>`), create their hero and write down their monsters, traps and treasures. **Copy link for the Dungeon Master** puts everything in one link, which they paste in the team chat. The Dungeon Master either opens that link on the shared screen or pastes all links at once under **Paste links from the chat**.
+
+Nothing is sent to a server: the hero and items live inside the link itself. The player's hero is remembered on their own device, so next retro it's ready.
+
+**Before the retro:** send the player link a day ahead. People fill in their hero and items at their own pace and send back their link.
+
 ## Preparing a retro
+
+Easiest: give Claude the team, sprint goal, names, tickets and the actions from the last retro, and ask for a campaign file. Or do it yourself:
 
 1. Copy `campaigns/example.json` to a new file, e.g. `campaigns/team-x-sprint-12.json`.
 2. Fill in the title, team, quest and the sprint backlog. Commit and push: the site rebuilds by itself.

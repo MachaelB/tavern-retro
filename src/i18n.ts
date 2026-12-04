@@ -48,6 +48,14 @@ const nl: Dict = {
   heroes_checkin:
     "Check-in: welk personage uit een boek, film of game bewonder je, en waarom? Speelden je helden al eerder mee, dan staan ze hier klaar.",
   tavern_perspective: "Tip voor de verteller: hoe zou jouw held de afgelopen sprint beleefd hebben, en wat zou hij of zij anders hebben gedaan?",
+  own_title: "Op je eigen telefoon",
+  own_help: "Scan de code, maak je held en vul je monsters, vallen en schatten in. Plak daarna je link in de chat.",
+  own_copy: "Kopieer link",
+  import_title: "Links uit de chat plakken",
+  import_help: "Plak hier alle links die mensen in de chat zetten, gerust allemaal tegelijk. Helden en hun monsters, vallen en schatten komen er dan bij.",
+  import_button: "Importeren",
+  imported: "Binnengehaald · helden: {h} · monsters, vallen en schatten: {e}",
+  import_none: "Geen helden-links gevonden",
   heroes_title: "Maak je eigen held",
   heroes_help:
     "Kies een ras, klasse, wapen, harnas en een spreuk. Je level bepaal je zelf, op je eigen schaal van 1 tot 100. Geen inspiratie? Gooi de dobbelsteen.",
@@ -172,6 +180,14 @@ const en: Dict = {
   heroes_checkin:
     "Check-in: which character from a book, film or game do you admire, and why? If your heroes played before, they're ready here.",
   tavern_perspective: "Tip for the storyteller: how would your hero have experienced the last sprint, and what would they have done differently?",
+  own_title: "On your own phone",
+  own_help: "Scan the code, create your hero and add your monsters, traps and treasures. Then paste your link in the chat.",
+  own_copy: "Copy link",
+  import_title: "Paste links from the chat",
+  import_help: "Paste every link people post in the chat, all at once is fine. Heroes and their monsters, traps and treasures are added.",
+  import_button: "Import",
+  imported: "Brought in · heroes: {h} · monsters, traps and treasures: {e}",
+  import_none: "No hero links found",
   heroes_title: "Create your hero",
   heroes_help:
     "Pick a race, class, weapon, armour and a spell. Your level is up to you, on your own scale from 1 to 100. No inspiration? Roll the die.",

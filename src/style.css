@@ -889,3 +889,115 @@ body.present .title {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- own device panel ---------- */
+.own {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+  margin-bottom: 1.2rem;
+}
+
+.own__qr img {
+  display: block;
+  border-radius: 6px;
+  border: 2px solid var(--wood-light);
+}
+
+.own__body {
+  flex: 1;
+}
+
+.own .help {
+  margin-bottom: 0.6rem;
+}
+
+/* ---------- player page (hero.html) ---------- */
+.hero-page__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  background: var(--wood);
+  color: var(--parchment);
+}
+
+.hero-page__top .chip {
+  background: transparent;
+  border-color: rgba(243, 231, 207, 0.5);
+  color: var(--parchment);
+  padding: 0.2rem 0.7rem;
+}
+
+.hero-page__top .chip.is-on {
+  background: var(--gold);
+  color: var(--wood);
+  border-color: var(--gold);
+}
+
+.hero-page__main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.2rem 1rem 3rem;
+}
+
+.hero-page__main h2 {
+  margin-top: 1.4rem;
+}
+
+.hero-card--big {
+  margin-bottom: 0.5rem;
+}
+
+.loot {
+  border: 2px solid var(--parchment-dark);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem 0.8rem;
+  margin: 0 0 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: rgba(255, 252, 244, 0.7);
+}
+
+.loot legend {
+  font-weight: bold;
+  padding: 0 0.3rem;
+  font-size: 0.95rem;
+}
+
+.loot--monsters {
+  border-color: var(--blood);
+}
+
+.loot--traps {
+  border-color: var(--sky);
+}
+
+.loot--treasures {
+  border-color: var(--gold);
+}
+
+.hero-page__send {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chip--big {
+  font-size: 1.05rem;
+  padding: 0.7rem 1.2rem;
+}
+
+.hero-page__msg {
+  background: var(--moss);
+  color: white;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .own {
+    flex-direction: column;
+  }
+}
