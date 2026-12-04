@@ -1,6 +1,7 @@
 import Alpine from "alpinejs";
 import QRCode from "qrcode";
 import { extractPlayers } from "./heroCode";
+import { decryptJson, Envelope, isEnvelope, rememberPassword, tryRemembered } from "./crypt";
 import { DICTS, HERO_OPTIONS, Lang, TERRAINS, TERRAIN_ICONS, Terrain } from "./i18n";
 
 // ---------- types ----------
@@ -116,6 +117,11 @@ function tavern() {
     campaign: { title: "" } as Campaign,
     loaded: false,
     loadError: "",
+    locked: null as null | { id: string; env: Envelope },
+    password: "",
+    passwordError: false,
+    unlocking: false,
+    pendingImport: "",
 
     // ui
     lang: "nl" as Lang,
@@ -177,10 +183,13 @@ function tavern() {
       const p = params.get("phase") as Phase | null;
       if (p && PHASES.includes(p)) this.phase = p;
 
-      // opened via a player's link: bring their hero (and loot) into this campaign
+      // opened via a player's link: bring their hero (and loot) into this campaign,
+      // right away or as soon as the campaign is unlocked
       if (location.hash.includes("hero=")) {
-        this.importPlayers(location.hash);
+        const hash = location.hash;
         history.replaceState(null, "", location.pathname + location.search);
+        if (this.locked) this.pendingImport = hash;
+        else this.importPlayers(hash);
       }
     },
 
@@ -207,14 +216,48 @@ function tavern() {
 
     async loadCampaign(id: string) {
       this.loadError = "";
+      let campaign: Campaign = { title: "Tavern Retro" };
       try {
         const res = await fetch(`campaigns/${id}.json`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        this.campaign = (await res.json()) as Campaign;
+        const raw = await res.json();
+        if (isEnvelope(raw)) {
+          const opened = await tryRemembered<Campaign>(raw);
+          if (!opened) {
+            this.locked = { id, env: raw };
+            this.password = "";
+            this.passwordError = false;
+            return;
+          }
+          campaign = opened;
+        } else {
+          campaign = raw as Campaign;
+        }
       } catch (err) {
         this.loadError = `campaigns/${id}.json: ${(err as Error).message}`;
-        this.campaign = { title: "Tavern Retro" };
       }
+      this.applyCampaign(id, campaign);
+    },
+
+    async unlock() {
+      if (!this.locked || !this.password) return;
+      this.unlocking = true;
+      try {
+        const campaign = await decryptJson<Campaign>(this.locked.env, this.password);
+        rememberPassword(this.password);
+        const id = this.locked.id;
+        this.locked = null;
+        this.password = "";
+        this.applyCampaign(id, campaign);
+      } catch {
+        this.passwordError = true;
+      } finally {
+        this.unlocking = false;
+      }
+    },
+
+    applyCampaign(id: string, campaign: Campaign) {
+      this.campaign = campaign;
       this.campaignId = id;
       this.lang = load<Lang>("tavern.lang", this.campaign.language ?? "nl");
       document.documentElement.lang = this.lang;
@@ -233,6 +276,11 @@ function tavern() {
       this.phase = saved?.phase ?? "intro";
       this.loaded = true;
       this.updateQr();
+      if (this.pendingImport) {
+        const pending = this.pendingImport;
+        this.pendingImport = "";
+        setTimeout(() => this.importPlayers(pending));
+      }
 
       const url = new URL(location.href);
       url.searchParams.set("c", id);

@@ -17,7 +17,10 @@ for (const file of readdirSync("campaigns").filter((f) => f.endsWith(".json")).s
     process.exit(1);
   }
   writeFileSync(join(outDir, file), raw);
-  index.push({ id: file.replace(/\.json$/, ""), title: data.title ?? file, team: data.team ?? "" });
+  const id = file.replace(/\.json$/, "");
+  // encrypted campaigns: don't leak the title or team into the public index
+  if (data.encrypted) index.push({ id, title: `🔒 ${id}`, team: "" });
+  else index.push({ id, title: data.title ?? file, team: data.team ?? "" });
 }
 writeFileSync(join(outDir, "index.json"), JSON.stringify(index, null, 2));
 console.log(`✓ ${index.length} campaign(s) copied`);

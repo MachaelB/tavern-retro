@@ -40,6 +40,24 @@
 
     <p class="error" x-show="loadError" x-text="loadError"></p>
 
+    <div class="lock" x-show="locked" x-transition.opacity>
+      <form class="lock__box" @submit.prevent="unlock()">
+        <div class="lock__icon">🔒</div>
+        <h2 x-text="t('lock_title')"></h2>
+        <p class="help" x-text="t('lock_help')"></p>
+        <input type="password" x-model="password" :placeholder="t('lock_password')" autocomplete="current-password"
+          x-effect="locked && $nextTick(() => $el.focus())" />
+        <p class="lock__error" x-show="passwordError" x-text="t('lock_wrong')"></p>
+        <button class="chip is-on chip--big" :disabled="unlocking || !password">🗝️ <span
+            x-text="t('lock_button')"></span></button>
+        <select x-show="campaigns.length > 1" @change="locked = null; loadCampaign($event.target.value)">
+          <template x-for="c in campaigns" :key="c.id">
+            <option :value="c.id" x-text="c.title" :selected="locked && c.id === locked.id"></option>
+          </template>
+        </select>
+      </form>
+    </div>
+
     <main class="stage">
       <!-- phase header with timer -->
       <div class="phase-head" x-show="phase !== 'intro'">

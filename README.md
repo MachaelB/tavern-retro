@@ -63,7 +63,17 @@ You can also paste tickets during the session (from Jira or Excel, one per line)
 
 On the closing screen, **Export campaign** downloads the next campaign file: same team and heroes, empty backlog, and this retro's actions as `previousActions`. Drop it in `campaigns/`, rename it, fill the new backlog, and the story continues.
 
-**Mind what you commit.** This repo is public. Keep ticket titles and names generic, or use first names only.
+## Encrypted campaigns
+
+This repo is public, so real campaigns are stored **encrypted** (AES-256-GCM, key derived from a password with PBKDF2, 600,000 rounds). The site asks for the password and decrypts in the browser; GitHub only ever sees unreadable text. The password is kept for the current browser tab only.
+
+```bash
+# plaintext lives in private/ (gitignored, never committed)
+RETRO_PASSWORD='your long passphrase' node scripts/crypt.mjs encrypt private/team-x.json campaigns/team-x.json
+RETRO_PASSWORD='your long passphrase' node scripts/crypt.mjs decrypt campaigns/team-x.json private/team-x.json
+```
+
+Every file can have its own password, e.g. one per team. The public campaign list shows encrypted campaigns only by file name, so keep file names neutral (`team-a-s12`, not the client's name). `campaigns/example.json` is a public demo and stays unencrypted.
 
 ## Running locally
 

@@ -56,6 +56,11 @@ const nl: Dict = {
   import_button: "Importeren",
   imported: "Binnengehaald · helden: {h} · monsters, vallen en schatten: {e}",
   import_none: "Geen helden-links gevonden",
+  lock_title: "Deze campagne is versleuteld",
+  lock_help: "Vul het wachtwoord in dat je van de Dungeon Master hebt gekregen. Het blijft alleen bewaard tot je dit tabblad sluit.",
+  lock_password: "Wachtwoord",
+  lock_button: "Ontgrendel",
+  lock_wrong: "Dat wachtwoord klopt niet.",
   heroes_title: "Maak je eigen held",
   heroes_help:
     "Kies een ras, klasse, wapen, harnas en een spreuk. Je level bepaal je zelf, op je eigen schaal van 1 tot 100. Geen inspiratie? Gooi de dobbelsteen.",
@@ -188,6 +193,11 @@ const en: Dict = {
   import_button: "Import",
   imported: "Brought in · heroes: {h} · monsters, traps and treasures: {e}",
   import_none: "No hero links found",
+  lock_title: "This campaign is encrypted",
+  lock_help: "Enter the password you got from the Dungeon Master. It's only kept until you close this tab.",
+  lock_password: "Password",
+  lock_button: "Unlock",
+  lock_wrong: "That password is not right.",
   heroes_title: "Create your hero",
   heroes_help:
     "Pick a race, class, weapon, armour and a spell. Your level is up to you, on your own scale from 1 to 100. No inspiration? Roll the die.",
