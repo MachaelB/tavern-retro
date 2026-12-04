@@ -1,0 +1,16 @@
+{
+  "name": "tavern-retro",
+  "version": "1.0.0",
+  "description": "A fantasy role-playing retrospective for agile teams",
+  "source": "src/index.html",
+  "scripts": {
+    "start": "node scripts/copy-campaigns.mjs dist && parcel",
+    "build": "parcel build --public-url . && node scripts/copy-campaigns.mjs dist"
+  },
+  "devDependencies": {
+    "parcel": "^2.12.0"
+  },
+  "dependencies": {
+    "alpinejs": "^3.14.1"
+  }
+}

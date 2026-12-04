@@ -1,0 +1,67 @@
+{
+  "title": "Sprint 42: De Toren van Deployment",
+  "team": "Team Voorbeeld",
+  "period": "Sprint 42",
+  "quest": "Self-service onboarding voor nieuwe teams live in productie",
+  "language": "nl",
+  "heroes": [
+    {
+      "name": "Anna"
+    },
+    {
+      "name": "Bram"
+    },
+    {
+      "name": "Chris"
+    },
+    {
+      "name": "Dewi"
+    }
+  ],
+  "previousActions": [
+    {
+      "text": "Alerts onder P3 naar een dashboard in plaats van paging",
+      "owner": "Bram"
+    },
+    {
+      "text": "Runbook voor het herstellen van de Terraform state",
+      "owner": "Dewi"
+    }
+  ],
+  "partyXp": 200,
+  "backlog": [
+    {
+      "key": "PLAT-101",
+      "title": "Terraform-module voor nieuw project",
+      "terrain": "mountain"
+    },
+    {
+      "key": "PLAT-102",
+      "title": "IAM-rollen voor onboarding pipeline"
+    },
+    {
+      "key": "PLAT-103",
+      "title": "Documentatie self-service portal"
+    },
+    {
+      "key": "PLAT-104",
+      "title": "Alerting voor mislukte onboarding"
+    },
+    {
+      "key": "PLAT-105",
+      "title": "Upgrade CI-runners",
+      "terrain": "sidequest"
+    },
+    {
+      "key": "PLAT-106",
+      "title": "Demo voor stakeholders"
+    }
+  ],
+  "timers": {
+    "heroes": 8,
+    "journey": 15,
+    "encounters": 10,
+    "tavern": 20
+  },
+  "maxPerCategory": 3
+}
